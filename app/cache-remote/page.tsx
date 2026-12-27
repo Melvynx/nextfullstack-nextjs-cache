@@ -1,11 +1,12 @@
-import { unstable_cacheLife as cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-async function DynamicSharedData(props: { requestId: string }) {
+async function DynamicSharedData() {
   "use cache: remote";
-  cacheLife("hours");
+  cacheTag(`request`);
+  cacheLife({ expire: 3600 }); // 1 hour
 
   const timestamp = new Date().toISOString();
   const renderTime = timestamp;
@@ -27,9 +28,6 @@ async function DynamicSharedData(props: { requestId: string }) {
           Cached Data (Remote)
         </h3>
         <div className="space-y-2">
-          <p className="text-sm text-zinc-700 dark:text-zinc-300">
-            <strong>Request ID:</strong> {props.requestId}
-          </p>
           <p className="text-sm text-zinc-700 dark:text-zinc-300">
             <strong>Rendered at:</strong> {timestamp}
           </p>
@@ -77,8 +75,6 @@ async function DynamicSharedData(props: { requestId: string }) {
 async function DynamicContent() {
   await connection();
 
-  const requestId = `req-${crypto.randomUUID()}`;
-
   return (
     <>
       <div className="rounded-lg border border-green-200 bg-green-50 p-6 dark:border-green-900 dark:bg-green-950">
@@ -93,7 +89,10 @@ async function DynamicContent() {
           <li>• Revalidation: Configurable with cacheLife()</li>
         </ul>
       </div>
-      <DynamicSharedData requestId={requestId} />
+
+      <Suspense fallback={<div>Loading...</div>}>
+        <DynamicSharedData />
+      </Suspense>
 
       <div className="rounded-lg border border-zinc-200 bg-zinc-100 p-6 dark:border-zinc-800 dark:bg-zinc-900">
         <h3 className="mb-3 text-lg font-semibold text-zinc-950 dark:text-zinc-50">

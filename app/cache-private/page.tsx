@@ -6,6 +6,7 @@ import { Suspense } from "react";
 async function UserSpecificData() {
   "use cache: private";
   cacheLife({ stale: 60 });
+  cacheLife({ expire: 3600 }); // 1 hour
 
   const cookieStore = await cookies();
   const userId = cookieStore.get("demo-user-id")?.value || "anonymous";
@@ -13,7 +14,12 @@ async function UserSpecificData() {
   const timestamp = new Date().toISOString();
   const renderTime = timestamp;
 
-  console.log("🟣 [use cache: private] Component rendered at:", timestamp, "for user:", userId);
+  console.log(
+    "🟣 [use cache: private] Component rendered at:",
+    timestamp,
+    "for user:",
+    userId
+  );
 
   await new Promise((resolve) => setTimeout(resolve, 1000));
 
@@ -24,7 +30,8 @@ async function UserSpecificData() {
   };
 
   const mockUserData = {
-    username: userId === "anonymous" ? "Guest User" : `User ${userId.slice(0, 8)}`,
+    username:
+      userId === "anonymous" ? "Guest User" : `User ${userId.slice(0, 8)}`,
     lastLogin: timestamp,
     unreadMessages: userId.length % 10,
   };
@@ -57,19 +64,25 @@ async function UserSpecificData() {
         </h3>
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-zinc-600 dark:text-zinc-400">Username</span>
+            <span className="text-sm text-zinc-600 dark:text-zinc-400">
+              Username
+            </span>
             <span className="text-sm font-medium text-zinc-950 dark:text-zinc-50">
               {mockUserData.username}
             </span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-sm text-zinc-600 dark:text-zinc-400">Last Login</span>
+            <span className="text-sm text-zinc-600 dark:text-zinc-400">
+              Last Login
+            </span>
             <span className="text-sm font-medium text-zinc-950 dark:text-zinc-50">
               {new Date(mockUserData.lastLogin).toLocaleTimeString()}
             </span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-sm text-zinc-600 dark:text-zinc-400">Unread Messages</span>
+            <span className="text-sm text-zinc-600 dark:text-zinc-400">
+              Unread Messages
+            </span>
             <span className="text-sm font-medium text-zinc-950 dark:text-zinc-50">
               {mockUserData.unreadMessages}
             </span>
@@ -83,19 +96,25 @@ async function UserSpecificData() {
         </h3>
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-zinc-600 dark:text-zinc-400">Theme</span>
+            <span className="text-sm text-zinc-600 dark:text-zinc-400">
+              Theme
+            </span>
             <span className="text-sm font-medium text-zinc-950 dark:text-zinc-50">
               {userPreferences.theme}
             </span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-sm text-zinc-600 dark:text-zinc-400">Language</span>
+            <span className="text-sm text-zinc-600 dark:text-zinc-400">
+              Language
+            </span>
             <span className="text-sm font-medium text-zinc-950 dark:text-zinc-50">
               {userPreferences.language}
             </span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-sm text-zinc-600 dark:text-zinc-400">Notifications</span>
+            <span className="text-sm text-zinc-600 dark:text-zinc-400">
+              Notifications
+            </span>
             <span className="text-sm font-medium text-zinc-950 dark:text-zinc-50">
               {userPreferences.notifications}
             </span>
@@ -154,7 +173,9 @@ export default async function CachePrivatePage() {
             <li>2. Refresh this page multiple times within 60 seconds</li>
             <li>3. The timestamp should stay the same (cache hit)</li>
             <li>4. Wait 60+ seconds and refresh - timestamp updates</li>
-            <li>5. Open in incognito/private window - different User ID and cache</li>
+            <li>
+              5. Open in incognito/private window - different User ID and cache
+            </li>
             <li>6. This cache is stored client-side, not on the server</li>
             <li>
               7. Check DevTools → Network tab → Headers for x-nextjs-cache
@@ -167,10 +188,11 @@ export default async function CachePrivatePage() {
             Where is the cache stored?
           </h3>
           <p className="text-sm text-yellow-800 dark:text-yellow-200">
-            The cache is stored in the browser&apos;s memory (Router Cache), not in localStorage,
-            IndexedDB, or Cache Storage. It&apos;s managed by Next.js and React internally. You won&apos;t
-            see it in DevTools Application tab - it&apos;s in RAM! To verify: check console logs and
-            observe when the component re-renders.
+            The cache is stored in the browser&apos;s memory (Router Cache), not
+            in localStorage, IndexedDB, or Cache Storage. It&apos;s managed by
+            Next.js and React internally. You won&apos;t see it in DevTools
+            Application tab - it&apos;s in RAM! To verify: check console logs
+            and observe when the component re-renders.
           </p>
         </div>
       </main>
